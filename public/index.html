@@ -8,56 +8,177 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="store-page">
   
-  <header>
-    <div class="header-content">
-      <div class="logo-area">
-        <img src="Logo.png" alt="Torres Materiais" class="header-logo">
-        <div class="brand-text" id="brand-title-trigger">
-          <h1>TORRES</h1>
+  <!-- CABEÇALHO DESKTOP & MOBILE -->
+  <header class="site-header">
+    <!-- Barra Superior Desktop -->
+    <div class="header-top desktop-only">
+      <div class="header-inner">
+        <div class="logo-area" id="brand-title-trigger">
+          <img src="Logo.png" alt="Loja Torres" class="header-logo">
+        </div>
+
+        <div class="header-search">
+          <input type="text" id="search-input" placeholder="O que você precisa hoje?">
+          <button type="button" class="header-search-btn" id="search-submit-btn" aria-label="Buscar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <a href="admin.html" id="admin-secret-btn" class="admin-link">Área Restrita</a>
+          <a href="https://wa.me/554832428800" target="_blank" class="icon-btn" title="Atendimento WhatsApp" aria-label="Atendimento">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </a>
+          <button type="button" id="desktop-cart-btn" class="icon-btn cart-trigger-btn" title="Abrir Carrinho" aria-label="Abrir Carrinho">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span class="cart-badge hidden" id="desktop-cart-count">0</span>
+          </button>
         </div>
       </div>
-      
-      <nav>
-          <a href="admin.html" id="admin-secret-btn" class="admin-link">Área Restrita</a>
-      </nav>
+    </div>
+
+    <!-- Barra de Categorias Escura (Desktop) -->
+    <nav class="category-nav desktop-only" aria-label="Categorias">
+      <div class="category-nav-wrapper">
+        <div class="category-nav-inner" id="desktop-categories">
+          <!-- Populado dinamicamente pelo script.js -->
+        </div>
+        <button type="button" id="cat-expand-btn" class="cat-expand-btn hidden" aria-expanded="false" aria-label="Ver todos os grupos" title="Ver todos os grupos">
+          <svg class="cat-expand-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Barra Superior Mobile -->
+    <div class="mobile-header mobile-only">
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="mobile-logo-area" id="mobile-brand-trigger">
+        <img src="Logo.png" alt="Loja Torres" class="mobile-header-logo">
+      </div>
+
+      <button type="button" id="mobile-cart-btn" class="mobile-cart-btn cart-trigger-btn" aria-label="Abrir Carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="cart-badge hidden" id="mobile-cart-count">0</span>
+      </button>
     </div>
   </header>
 
-  <div class="layout-container">
-    <aside class="sidebar">
-      <h3>Departamentos</h3>
-      
-      <div class="sidebar-search">
-        <input type="text" id="sidebar-search-input" placeholder="Filtrar departamentos...">
+  <!-- MENU LATERAL MOBILE (DRAWER) -->
+  <div class="mobile-drawer-overlay" id="mobile-drawer-overlay"></div>
+  <aside class="mobile-drawer" id="mobile-drawer">
+    <div class="mobile-drawer-header">
+      <img src="Logo.png" alt="Loja Torres" class="drawer-logo">
+      <button type="button" class="mobile-drawer-close" id="mobile-drawer-close" aria-label="Fechar menu">&times;</button>
+    </div>
+    <div class="mobile-drawer-search">
+      <input type="text" id="mobile-search-input" placeholder="Buscar produtos...">
+    </div>
+    <a href="admin.html" id="admin-secret-btn-mobile" class="admin-link mobile-admin-link">Área Restrita</a>
+    <h3 class="drawer-title">Departamentos</h3>
+    <nav id="mobile-drawer-groups" class="mobile-drawer-groups"></nav>
+  </aside>
+
+  <!-- GAVETA DO CARRINHO DE COMPRAS -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrinho de compras">
+    <div class="cart-drawer-header">
+      <h2>Meu Carrinho</h2>
+      <button type="button" class="cart-close-btn" id="cart-close-btn" aria-label="Fechar carrinho">&times;</button>
+    </div>
+
+    <div class="cart-items-list" id="cart-items-container">
+      <!-- Populado dinamicamente pelo script.js -->
+    </div>
+
+    <div class="cart-drawer-footer" id="cart-footer">
+      <div class="cart-obs-box">
+        <input type="text" id="cart-obs-input" placeholder="Seu nome ou observação (opcional)">
       </div>
+      <div class="cart-summary-row">
+        <span>Total estimado</span>
+        <strong id="cart-total-value">R$ 0,00</strong>
+      </div>
+      <p id="cart-consult-note" class="cart-consult-note hidden">* Alguns itens estão com preço a consultar.</p>
+      <button type="button" id="cart-whatsapp-checkout" class="cart-checkout-btn">
+        Finalizar Pedido no WhatsApp
+      </button>
+      <button type="button" id="cart-clear-btn" class="cart-clear-btn">Limpar carrinho</button>
+    </div>
+  </aside>
 
-      <nav id="sidebar-groups">
-        </nav>
-    </aside>
+  <!-- HERO CARROSSEL INFINITO -->
+  <section class="hero-section" id="hero-carousel-section">
+    <div class="hero-carousel-viewport">
+      <div class="hero-carousel-track" id="hero-carousel-track">
+        <!-- Populado dinamicamente pelo script.js -->
+      </div>
+      <div class="hero-carousel-dots" id="hero-carousel-dots"></div>
+    </div>
+  </section>
 
-    <main>
-      <div id="search-container">
-        <div class="search-box">
-          <input type="text" id="search-input" placeholder="O que você procura hoje?">
-          <button class="search-btn">🔍</button>
-        </div>
+  <!-- CATEGORIAS CIRCULARES (MOBILE) -->
+  <section class="mobile-categories-section mobile-only">
+    <h2 class="mobile-categories-title">Categorias</h2>
+    <div id="mobile-categories-grid" class="mobile-categories-grid">
+      <!-- Populado dinamicamente pelo script.js -->
+    </div>
+  </section>
+
+  <!-- CONTEÚDO PRINCIPAL (LISTA DE PRODUTOS EM UMA PÁGINA SÓ) -->
+  <div class="layout-container">
+    <main class="store-main">
+      <!-- Barra de filtro ativo (exibida ao clicar em um banner vinculado a um grupo) -->
+      <div id="active-filter-bar" class="active-filter-bar hidden">
+        <span id="active-filter-label"></span>
+        <button type="button" id="clear-filter-btn" class="clear-filter-btn">Mostrar todos os produtos</button>
       </div>
 
       <section id="product-list">
-        </section>
+        <!-- Populado dinamicamente pelo script.js -->
+      </section>
     </main>
   </div>
 
-  <footer>
+  <footer class="store-footer">
     <div class="footer-content">
-      <img src="Logo.png" alt="Torres Logo" style="height: 50px; margin-bottom:15px; filter: grayscale(100%); opacity:0.7;">
-      <p style="color: #ccc;">© 2025 Torres Materiais de Construção</p>
-      <p style="color: #ccc;">R. Arcanjo Cândido da Silva, 3476 - Praia de Fora, Palhoça - SC</p>
-      <a href="https://www.google.com/maps?q=R.+Arcanjo+Cândido+da+Silva,+3476+-+Praia+de+Fora,+Palhoça+-+SC" target="_blank" style="color:#FFD700; text-decoration:none; margin-top:10px; display:inline-block; border:1px solid #FFD700; padding:5px 15px; border-radius:20px;">
-   📍 Ver Localização no Maps
-</a>
+      <div class="footer-brand">
+        <img src="Logo.png" alt="Torres Logo" class="footer-logo">
+      </div>
+      <div class="footer-info">
+        <p>© 2026 Torres Materiais de Construção</p>
+        <p>R. Arcanjo Cândido da Silva, 3476 - Praia de Fora, Palhoça - SC</p>
+      </div>
+      <div class="footer-location">
+        <a href="https://www.google.com/maps?q=R.+Arcanjo+Cândido+da+Silva,+3476+-+Praia+de+Fora,+Palhoça+-+SC" target="_blank" class="footer-maps-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Ver Localização no Maps</span>
+        </a>
+      </div>
     </div>
   </footer>
 

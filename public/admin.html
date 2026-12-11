@@ -134,6 +134,7 @@
           <label>Senha</label>
           <input type="password" id="admin-password" placeholder="••••••" required>
         </div>
+        <p id="login-lockout-msg" class="hidden" style="color:#dc2626; font-size:0.88rem; font-weight:600; text-align:center; margin:0;"></p>
         <button type="submit" class="buy-button">Entrar</button>
       </form>
       
@@ -193,8 +194,8 @@
                             </div>
                             <div class="form-group">
                                 <label>Adicionar Fotos</label>
-                                <input type="file" id="product-images" accept="image/*" multiple>
-                                <small style="color:#666; font-size:0.8rem;">Selecione para adicionar.</small>
+                                <input type="file" id="product-images" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+                                <small style="color:#666; font-size:0.8rem;">Somente JPG, PNG ou WEBP (máx. 8 MB).</small>
                             </div>
                         </div>
 
@@ -203,7 +204,7 @@
                             <textarea id="product-description" rows="3"></textarea>
                         </div>
                         
-                        <div style="background: #e8f0fe; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #b3d7ff;">
+                        <div style="margin-bottom: 10px;">
                             <label style="font-weight:700; font-size:0.9rem; color:#004085; display:block;">Ordem das Fotos</label>
                             <span style="font-size: 0.85rem; color: #004085;">
                                 Digite a ordem no quadradinho abaixo de cada foto.<br>
@@ -224,7 +225,7 @@
                         <h2>Estoque Atual</h2>
                         <div class="admin-search-box">
                             <input type="text" id="admin-search-input" placeholder="Pesquisar por nome ou grupo...">
-                            <span>🔍</span>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </div>
                     </div>
 
@@ -247,6 +248,113 @@
                         <button id="prev-page" class="page-btn" disabled>&lt; Anterior</button>
                         <span id="page-info">Página 1</span>
                         <button id="next-page" class="page-btn">Próxima &gt;</button>
+                    </div>
+                </div>
+
+                <!-- GERENCIAMENTO DO CARROSSEL DE BANNERS -->
+                <div id="banner-manager" class="admin-card">
+                    <h2>Carrossel da Página Inicial (Banners)</h2>
+                    <form id="banner-form" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Título Principal (opcional se a arte já tiver texto)</label>
+                                <input type="text" id="banner-title" placeholder="Ex: Qualidade, variedade e">
+                            </div>
+                            <div class="form-group">
+                                <label>Destaque em Amarelo (opcional)</label>
+                                <input type="text" id="banner-highlight" placeholder="Ex: confiança">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Subtítulo (opcional)</label>
+                                <input type="text" id="banner-subtitle" placeholder="Ex: Tudo que você precisa, em um só lugar.">
+                            </div>
+                            <div class="form-group">
+                                <label>Texto do Botão (deixe vazio para ocultar)</label>
+                                <input type="text" id="banner-btn-text" value="VER PRODUTOS" placeholder="VER PRODUTOS">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Vincular a um Grupo de Produtos</label>
+                                <select id="banner-group">
+                                    <option value="">Todos os produtos (sem filtro)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Ordem</label>
+                                <input type="number" id="banner-order" value="1" min="1">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr auto; gap: 15px; align-items: center;">
+                            <div class="form-group">
+                                <label>Imagem do Banner (Tela Cheia)</label>
+                                <input type="file" id="banner-image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                                <small style="color:#555; font-size:0.82rem; display:inline-block; margin-top:4px;">
+                                    <strong>Tamanho ideal sugerido:</strong> <strong>1920 × 600 px</strong> (proporção 16:5 widescreen; mínimo 1280 × 400 px, JPG/PNG/WebP).
+                                </small>
+                            </div>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; margin-top: 14px;">
+                                <input type="checkbox" id="banner-active" checked style="width:18px; height:18px; accent-color:#F5B800;">
+                                Ativo na loja
+                            </label>
+                        </div>
+
+                        <div id="banner-image-preview" class="banner-editor-box" style="display:none;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                                <span style="font-size:0.84rem; font-weight:700; color:#333;">
+                                    Prévia do Banner (arraste a imagem ou use os controles abaixo)
+                                </span>
+                                <div style="display:flex; gap:8px;">
+                                    <button type="button" id="banner-reset-frame" class="action-btn" style="background:#e5e7eb; color:#111;">Resetar ajuste</button>
+                                    <button type="button" id="banner-remove-img" class="action-btn btn-delete">Remover imagem</button>
+                                </div>
+                            </div>
+
+                            <div id="banner-crop-stage" class="banner-crop-stage">
+                                <img id="banner-preview-img" src="" alt="Preview do banner" draggable="false">
+                            </div>
+
+                            <div class="banner-frame-controls">
+                                <label class="frame-slider-group">
+                                    <span>Tamanho / Zoom: <strong id="banner-zoom-val">100%</strong></span>
+                                    <input type="range" id="banner-zoom" min="50" max="250" value="100">
+                                </label>
+                                <label class="frame-slider-group">
+                                    <span>Posição Horizontal: <strong id="banner-pos-x-val">50%</strong></span>
+                                    <input type="range" id="banner-pos-x" min="0" max="100" value="50">
+                                </label>
+                                <label class="frame-slider-group">
+                                    <span>Posição Vertical: <strong id="banner-pos-y-val">50%</strong></span>
+                                    <input type="range" id="banner-pos-y" min="0" max="100" value="50">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px;">
+                            <button type="submit" id="banner-save-btn" class="buy-button" style="flex:1;">Salvar Banner</button>
+                            <button type="button" id="banner-cancel-btn" class="page-btn hidden">Cancelar Edição</button>
+                        </div>
+                    </form>
+
+                    <div style="overflow-x: auto;">
+                        <table id="banner-table" class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:15%;">Imagem</th>
+                                    <th style="width:30%;">Título / Grupo</th>
+                                    <th style="width:15%;">Status</th>
+                                    <th style="width:40%;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" style="text-align:center; color:#888;">Carregando banners...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

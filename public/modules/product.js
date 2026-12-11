@@ -1,7 +1,8 @@
-// Busca produtos da Vercel API (Banco de Dados)
+const fullProductCache = new Map();
+
+// Busca produtos completos da Vercel API (Banco de Dados)
 export async function getProducts() {
   try {
-    // MUDANÇA AQUI: para /api/products
     const res = await fetch('/api/products');
     if (!res.ok) throw new Error('Falha ao buscar produtos');
     return await res.json();
@@ -9,6 +10,184 @@ export async function getProducts() {
     console.error(e);
     return [];
   }
+}
+
+// Busca versão leve (apenas 1ª foto de capa + contagem) para carregamento rápido da vitrine
+export async function getProductsLite() {
+  try {
+    const res = await fetch('/api/products?lite=1');
+    if (!res.ok) throw new Error('Falha ao buscar produtos');
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+// Busca apenas metadados sem imagens (ultra leve: ~10KB)
+export async function getProductsMeta(nocache = true) {
+  try {
+    const url = nocache ? '/api/products?meta=1&nocache=1' : '/api/products?meta=1';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Falha ao buscar produtos');
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+// Busca lote de capas (thumbnails) em 1 única requisição
+export async function getProductThumbsBatch(ids) {
+  try {
+    const param = ids === 'all' ? 'all' : (ids && ids.length ? ids.join(',') : '');
+    if (!param) return {};
+    const res = await fetch(`/api/products?thumbs=${encodeURIComponent(param)}`);
+    if (!res.ok) return {};
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    return {};
+  }
+}
+
+// Cache local rápido em IndexedDB para capas e fotos completas dos produtos
+const IDB_NAME = 'loja_torres_cache_v2';
+const IDB_THUMBS = 'thumbs';
+const IDB_FULL = 'full_images';
+const META_CACHE_KEY = 'loja_torres_meta_v1';
+
+let dbPromise = null;
+function openThumbDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_THUMBS)) db.createObjectStore(IDB_THUMBS);
+      if (!db.objectStoreNames.contains(IDB_FULL)) db.createObjectStore(IDB_FULL);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+  return dbPromise;
+}
+
+export function getCachedMeta() {
+  try {
+    const raw = localStorage.getItem(META_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export function saveCachedMeta(products) {
+  try {
+    localStorage.setItem(META_CACHE_KEY, JSON.stringify(products));
+  } catch (e) {}
+}
+
+export async function getCachedThumbs(ids) {
+  const db = await openThumbDB();
+  if (!db) return {};
+  return new Promise((resolve) => {
+    const tx = db.transaction(IDB_THUMBS, 'readonly');
+    const store = tx.objectStore(IDB_THUMBS);
+    const result = {};
+    let pending = ids.length;
+    if (!pending) return resolve(result);
+    ids.forEach(id => {
+      const r = store.get(String(id));
+      r.onsuccess = () => {
+        if (r.result) result[String(id)] = r.result;
+        if (--pending === 0) resolve(result);
+      };
+      r.onerror = () => {
+        if (--pending === 0) resolve(result);
+      };
+    });
+  });
+}
+
+export async function saveCachedThumbs(thumbMap) {
+  const db = await openThumbDB();
+  if (!db) return;
+  try {
+    const tx = db.transaction(IDB_THUMBS, 'readwrite');
+    const store = tx.objectStore(IDB_THUMBS);
+    Object.entries(thumbMap).forEach(([id, dataUrl]) => {
+      if (dataUrl) store.put(dataUrl, String(id));
+    });
+  } catch (e) {}
+}
+
+async function getCachedFullImages(id) {
+  const db = await openThumbDB();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    const tx = db.transaction(IDB_FULL, 'readonly');
+    const req = tx.objectStore(IDB_FULL).get(String(id));
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function saveCachedFullImages(id, images) {
+  const db = await openThumbDB();
+  if (!db || !images || !images.length) return;
+  try {
+    const tx = db.transaction(IDB_FULL, 'readwrite');
+    tx.objectStore(IDB_FULL).put(images, String(id));
+  } catch (e) {}
+}
+
+const inflightProductFetches = new Map();
+
+// Busca produto completo por ID (com todas as fotos) com cache em memória + IndexedDB
+export async function getProductById(id, bypassCache = false) {
+  const key = String(id);
+  if (!bypassCache && fullProductCache.has(key)) {
+    return fullProductCache.get(key);
+  }
+
+  if (!bypassCache) {
+    const cachedImgs = await getCachedFullImages(key);
+    if (cachedImgs && cachedImgs.length) {
+      const obj = { id: key, images: cachedImgs };
+      fullProductCache.set(key, obj);
+      return obj;
+    }
+  }
+
+  if (!bypassCache && inflightProductFetches.has(key)) {
+    return inflightProductFetches.get(key);
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const url = bypassCache
+        ? `/api/products?id=${encodeURIComponent(key)}&nocache=1`
+        : `/api/products?id=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      fullProductCache.set(key, data);
+      if (data.images && data.images.length) {
+        saveCachedFullImages(key, data.images);
+      }
+      return data;
+    } catch (e) {
+      console.error(e);
+      return null;
+    } finally {
+      inflightProductFetches.delete(key);
+    }
+  })();
+
+  if (!bypassCache) inflightProductFetches.set(key, fetchPromise);
+  return fetchPromise;
 }
 
 export async function getGroups() {
